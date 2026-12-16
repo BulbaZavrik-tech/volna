@@ -1,0 +1,40 @@
+# Сборка Windows x64 (NSIS) для Volna.
+# Запуск: pnpm run build:win  (vite build && electron-builder --win nsis --x64)
+# electron-builder сам добавляет production-зависимости из package.json
+# (включая music-metadata и её транзитивные пакеты) в app.asar.
+appId: app.volna.music
+productName: Volna
+
+directories:
+  output: release
+
+# Содержимое app.asar: собранный renderer, main/preload и package.json.
+# node_modules сюда перечислять не нужно — production-зависимости добавляются автоматически.
+asar: true
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+
+# Итоговый установщик: Volna-Setup-<version>.exe
+artifactName: Volna-Setup-${version}.${ext}
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icon.ico
+  # Подпись кода локально не настраиваем: без сертификата electron-builder пропустит
+  # подпись сам. forceCodeSigning намеренно не включаем.
+
+nsis:
+  oneClick: true
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Volna
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false

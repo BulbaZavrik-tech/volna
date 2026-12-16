@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-accent="coral">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0b0b0e" />
+    <meta name="description" content="Volna — лаконичный музыкальный плеер для Windows и Android. Онлайн-каталог Audius и ваша локальная библиотека." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Volna — музыка без лишнего</title>
+    <script>
+      // Применяем сохранённую тему до первой отрисовки, чтобы не было вспышки.
+      (function () {
+        try {
+          var raw = localStorage.getItem('volna-settings');
+          var s = raw ? JSON.parse(raw).state : null;
+          if (!s) return;
+          var theme = s.theme || 'system';
+          var dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          if (s.accent) document.documentElement.dataset.accent = s.accent;
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      // CSP: всё, что нужно приложению — Audius API, обложки, GitHub для обновлений и локальные файлы.
+      (function () {
+        var meta = document.createElement('meta');
+        meta.httpEquiv = 'Content-Security-Policy';
+        meta.content = [
+          "default-src 'self'",
+          "script-src 'self' 'unsafe-inline'",
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' data: blob: https:",
+          "media-src 'self' data: blob: https: volna-media:",
+          "connect-src 'self' https://api.audius.co https://api.github.com https://github.com https://objects.githubusercontent.com https://release-assets.githubusercontent.com ws://127.0.0.1:5173 http://127.0.0.1:5173",
+          "font-src 'self' data:",
+          "worker-src 'self' blob:"
+        ].join('; ');
+        document.head.appendChild(meta);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

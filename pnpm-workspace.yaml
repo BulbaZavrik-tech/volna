@@ -1,0 +1,17 @@
+minimumReleaseAgeExclude:
+  - electron@45.8.0
+  - lucide-react@1.93.0
+  - react-router-dom@7.18.8
+  - react-router@7.18.8
+
+# Настройки pnpm 11+ (в .npmrc они больше не читаются).
+nodeLinker: hoisted
+strictPeerDependencies: false
+
+# Разрешаем postinstall только этим пакетам: electron скачивает бинарник,
+# electron-winstaller/esbuild нужны сборке Windows и Vite.
+allowBuilds:
+  electron: true
+  electron-builder: true
+  electron-winstaller: true
+  esbuild: true
