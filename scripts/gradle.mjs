@@ -36,7 +36,9 @@ if (!args.includes('--no-watch-fs')) args.push('--no-watch-fs')
 const result =
   process.platform === 'win32'
     ? spawnSync(wrapper, args, { cwd: androidDir, stdio: 'inherit', env, shell: true })
-    : spawnSync(wrapper, args, { cwd: androidDir, stdio: 'inherit', env })
+    : // На Linux/macOS запускаем через sh: скрипт сработает даже в клоне,
+      // где у gradlew потерян бит исполняемости (например, после распаковки ZIP).
+      spawnSync('/bin/sh', [wrapper, ...args], { cwd: androidDir, stdio: 'inherit', env })
 
 if (result.error) {
   console.error('[volna] Не удалось запустить Gradle:', result.error.message)
