@@ -58,7 +58,8 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
+      # v4 работает на Node 24 (v3 принудительно запускался на Node 24 и падал).
+      - uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
         run: |
