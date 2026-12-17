@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="ru" data-version="0.1.0">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Volna — музыка без лишнего · Плеер для Windows и Android</title>
+    <meta
+      name="description"
+      content="Volna — лаконичный open-source музыкальный плеер для Windows и Android: полные треки из открытого каталога Audius, локальная библиотека, плейлисты, очередь и тёмная/светлая темы. Бесплатно, без аккаунтов и телеметрии."
+    />
+    <meta name="theme-color" content="#09090c" />
+    <meta name="color-scheme" content="dark" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Volna — музыка без лишнего" />
+    <meta
+      property="og:description"
+      content="Плеер для Windows и Android: полные треки из открытого каталога Audius и ваша локальная библиотека. Плейлисты, очередь, темы. Open source, MIT."
+    />
+    <meta property="og:image" content="brand/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preload" href="fonts/files/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="fonts/onest.css" />
+    <link rel="stylesheet" href="site.css" />
+
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Volna",
+        "alternateName": "Волна",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Windows 10, Windows 11, Android 8.0+",
+        "softwareVersion": "0.1.0",
+        "description": "Лаконичный open-source музыкальный плеер для Windows и Android: полные треки из открытого каталога Audius и локальная библиотека.",
+        "license": "https://opensource.org/license/mit",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "RUB"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+    <!-- Иконки интерфейса (lucide-подобные, ISC) -->
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m5 12.5 4.2 4.2L19 7" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 17 17 7" />
+        <path d="M8 7h9v9" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v11" />
+        <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+        <path d="M5 20h14" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18" />
+        <path d="M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z" />
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4.1l2 2.2h6.9A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="M8 5.2v13.6L19 12Z" fill="currentColor" />
+      </symbol>
+      <symbol id="i-library" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h10M4 12h8M4 18h7" />
+        <path d="M18 16V7l3-1" />
+        <circle cx="16.5" cy="17" r="2.5" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 11.5a8 8 0 0 0-14.7-3.4" />
+        <path d="M4 4.5v4h4" />
+        <path d="M4 12.5a8 8 0 0 0 14.7 3.4" />
+        <path d="M20 19.5v-4h-4" />
+      </symbol>
+      <symbol id="i-windows" viewBox="0 0 24 24">
+        <path d="M3 5.3 10.5 4.3v7.2H3ZM12 4.1 21 3v8.5h-9ZM3 12.5h7.5V19L3 18ZM12 12.5h9V21l-9-1.2Z" fill="currentColor" />
+      </symbol>
+      <symbol id="i-android" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 9.5h10V17a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2Z" />
+        <path d="M7 9.5a5 5 0 0 1 10 0" />
+        <path d="m8.4 4.4 1.5 2M15.6 4.4l-1.5 2" />
+        <path d="M10.3 12.7v1.8M13.7 12.7v1.8" />
+        <path d="M5 10.3v5M19 10.3v5" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.2 5 6.3v5.2c0 4.2 2.8 7.9 7 9.3 4.2-1.4 7-5.1 7-9.3V6.3Z" />
+        <path d="m9.2 12.1 2 2 3.7-3.8" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5" />
+        <path d="M12 7.7v.2" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="6" />
+        <path d="m16 16 4.2 4.2M11 8.4v5.2M8.4 11h5.2" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m14.5 5.5-6.5 6.5 6.5 6.5" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />
+      </symbol>
+      <symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 14.5V12a7.5 7.5 0 0 1 15 0v2.5" />
+        <rect x="3" y="13.5" width="4" height="7" rx="2" />
+        <rect x="17" y="13.5" width="4" height="7" rx="2" />
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20.3S4.8 15.7 4.8 10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.2 3c0 5.5-7.2 10.1-7.2 10.1Z" />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z" />
+        <path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z" />
+      </symbol>
+    </svg>
+
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="Volna — наверх">
+          <img src="brand/logo-wordmark-light.svg" alt="Volna" width="130" height="41" />
+        </a>
+        <nav class="site-nav" aria-label="Разделы страницы">
+          <a href="#features">Возможности</a>
+          <a href="#screens">Скриншоты</a>
+          <a href="#sources">Источники</a>
+          <a href="#download">Скачать</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <a class="header-ghost" data-link="repo" href="#download">
+            GitHub
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </a>
+          <a class="btn btn--primary btn--sm" data-link="windows" href="../release/Volna-Setup-0.1.0.exe">
+            <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+            Скачать
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= HERO ================= -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-glow hero-glow--coral" aria-hidden="true"></div>
+        <div class="hero-glow hero-glow--violet" aria-hidden="true"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy" data-reveal>
+            <div class="eyebrow"><span class="pulse" aria-hidden="true"></span> Open source · Windows + Android</div>
+            <h1 id="hero-title">Музыка<br /><span class="grad">без лишнего.</span></h1>
+            <p class="hero-lead">
+              Volna — лаконичный плеер для Windows и Android. Полные треки из открытого каталога Audius, ваша
+              локальная библиотека, плейлисты и очередь — в одном спокойном интерфейсе.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn--primary btn--lg" data-link="windows" href="../release/Volna-Setup-0.1.0.exe">
+                <svg class="icon" aria-hidden="true"><use href="#i-windows" /></svg>
+                Скачать для Windows
+              </a>
+              <a class="btn btn--ghost btn--lg" data-link="android" href="../release/Volna-0.1.0.apk">
+                <svg class="icon" aria-hidden="true"><use href="#i-android" /></svg>
+                Скачать APK
+              </a>
+            </div>
+            <div class="hero-meta" aria-label="Кратко о приложении">
+              <span class="meta-pill">v0.1.0</span>
+              <span class="meta-pill">Windows 10/11</span>
+              <span class="meta-pill">Android 8+</span>
+              <span class="meta-pill">MIT · бесплатно</span>
+              <span class="meta-pill">Без аккаунта</span>
+            </div>
+          </div>
+
+          <div class="hero-visual" data-reveal>
+            <div class="hero-shot">
+              <img
+                src="screenshots/desktop-home.png"
+                alt="Главный экран Volna в тёмной теме: приветствие, трек недели, жанры и лента «Сейчас в тренде»"
+                width="1440"
+                height="900"
+                fetchpriority="high"
+              />
+            </div>
+            <span class="float-badge float-badge--tl">
+              <svg class="icon" aria-hidden="true"><use href="#i-headphones" /></svg>
+              Полные треки · Audius
+            </span>
+            <span class="float-badge float-badge--br">
+              <svg class="icon" aria-hidden="true"><use href="#i-folder" /></svg>
+              Ваши локальные файлы
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STATS ================= -->
+      <section class="stats" aria-label="Volna в цифрах">
+        <div class="container stats-grid">
+          <div class="stat" data-reveal>
+            <div class="stat-num">2 <span>источника</span></div>
+            <div class="stat-label">Открытый каталог Audius и ваши файлы на устройстве</div>
+          </div>
+          <div class="stat" data-reveal>
+            <div class="stat-num">0 <span>аккаунтов</span></div>
+            <div class="stat-label">Без регистрации, рекламы и телеметрии</div>
+          </div>
+          <div class="stat" data-reveal>
+            <div class="stat-num">3 <span>темы · 4 акцента</span></div>
+            <div class="stat-label">Тёмная, светлая, системная — и цвет под настроение</div>
+          </div>
+          <div class="stat" data-reveal>
+            <div class="stat-num">MIT <span>open source</span></div>
+            <div class="stat-label">Код открыт, сборка воспроизводится в GitHub Actions</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FEATURES ================= -->
+      <section class="section" id="features" aria-labelledby="features-title">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <div class="eyebrow">Возможности</div>
+            <h2 id="features-title">Всё нужное. <span class="muted">Ровно столько, сколько нужно.</span></h2>
+            <p>
+              Никаких лент соцсетей, подписок и всплывающих окон. Только музыка, поиск и аккуратные инструменты,
+              чтобы собирать своё.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card" data-reveal>
+              <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-globe" /></svg></div>
+              <h3>Открытый каталог Audius</h3>
+              <p>
+                Недельный чарт, жанры, поиск треков, исполнителей и подборок. Volna играет полную версию из потока
+                Audius — это не 30-секундные превью.
+              </p>
+            </article>
+            <article class="feature-card" data-reveal>
+              <div class="feature-icon feature-icon--green"><svg class="icon" aria-hidden="true"><use href="#i-folder" /></svg></div>
+              <h3>Ваша музыка — рядом</h3>
+              <p>
+                На Windows Volna читает папки с тегами и обложками и сама подхватывает новые файлы. На Android
+                импортирует выбранные треки и держит их офлайн.
+              </p>
+            </article>
+            <article class="feature-card" data-reveal>
+              <div class="feature-icon feature-icon--pink"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg></div>
+              <h3>Плеер, к которому не нужно привыкать</h3>
+              <p>
+                Очередь, перемешивание, повтор, перемотка, экран «Сейчас играет» и медиа-клавиши. Всё на своих
+                местах — и на широком экране, и на телефоне.
+              </p>
+            </article>
+            <article class="feature-card" data-reveal>
+              <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-library" /></svg></div>
+              <h3>Библиотека и плейлисты</h3>
+              <p>
+                «Понравилось», свои плейлисты, артисты, альбомы и недавняя история. Треки из Audius и локальные
+                файлы можно смешивать в одной подборке.
+              </p>
+            </article>
+            <article class="feature-card" data-reveal>
+              <div class="feature-icon feature-icon--violet"><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg></div>
+              <h3>Два настроения</h3>
+              <p>
+                Тёмная, светлая или системная тема и четыре акцента — от коралла до лайма. Тема применяется сразу и
+                запоминается между запусками.
+              </p>
+            </article>
+            <article class="feature-card" data-reveal>
+              <div class="feature-icon feature-icon--amber"><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg></div>
+              <h3>Живая библиотека и обновления</h3>
+              <p>
+                Новые файлы в отслеживаемых папках появляются сами. Приложение проверяет GitHub Releases: Windows
+                скачивает установщик, Android открывает APK.
+              </p>
+            </article>
+          </div>
+
+          <div class="tech-row" data-reveal>
+            <span class="tech-label">Собрано на</span>
+            <span class="tech-chip">React 19</span>
+            <span class="tech-chip">TypeScript</span>
+            <span class="tech-chip">Electron 45</span>
+            <span class="tech-chip">Capacitor 9</span>
+            <span class="tech-chip">Vite</span>
+            <span class="tech-chip">Audius API</span>
+            <span class="tech-chip">Onest</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SCREENSHOTS ================= -->
+      <section class="section section--alt" id="screens" aria-labelledby="screens-title">
+        <div class="container">
+          <div class="section-head section-head--split" data-reveal>
+            <div>
+              <div class="eyebrow">Скриншоты</div>
+              <h2 id="screens-title">Посмотрите вживую</h2>
+              <p>Настоящие экраны Volna: тёмная тема на Windows, локальная библиотека и мобильная версия. Нажмите на любой — откроется крупнее.</p>
+            </div>
+            <div class="section-side-note">
+              <span class="dot" aria-hidden="true"></span>
+              Скриншоты из сборки 0.1.0
+            </div>
+          </div>
+
+          <div class="shots-desktop">
+            <figure class="shot-fig" data-reveal>
+              <button
+                class="shot"
+                type="button"
+                data-full="screenshots/desktop-nowplaying.png"
+                data-caption="«Сейчас играет»: обложка, прогресс, теги и очередь под рукой"
+                aria-label="Открыть скриншот: Сейчас играет"
+              >
+                <img src="screenshots/desktop-nowplaying.png" alt="Экран «Сейчас играет» в Volna: обложка трека Baila — Rixx, название, прогресс и кнопки управления" loading="lazy" decoding="async" width="1440" height="900" />
+                <span class="shot-zoom" aria-hidden="true"><svg class="icon"><use href="#i-zoom" /></svg></span>
+              </button>
+              <figcaption><span class="shot-num">01</span> «Сейчас играет» — обложка, прогресс и очередь под рукой</figcaption>
+            </figure>
+            <figure class="shot-fig" data-reveal>
+              <button
+                class="shot"
+                type="button"
+                data-full="screenshots/desktop-search.png"
+                data-caption="Поиск по трекам, исполнителям и подборкам Audius"
+                aria-label="Открыть скриншот: Поиск"
+              >
+                <img src="screenshots/desktop-search.png" alt="Страница поиска Volna: запрос lofi, вкладки «Треки», «Исполнители», «Подборки» и список результатов" loading="lazy" decoding="async" width="1440" height="900" />
+                <span class="shot-zoom" aria-hidden="true"><svg class="icon"><use href="#i-zoom" /></svg></span>
+              </button>
+              <figcaption><span class="shot-num">02</span> Поиск по трекам, исполнителям и подборкам Audius</figcaption>
+            </figure>
+            <figure class="shot-fig" data-reveal>
+              <button
+                class="shot"
+                type="button"
+                data-full="screenshots/desktop-collection.png"
+                data-caption="Подборка Audius: слушайте целиком или перемешайте"
+                aria-label="Открыть скриншот: Подборка"
+              >
+                <img src="screenshots/desktop-collection.png" alt="Страница подборки Protokoll 180: мозаичная обложка, описание и список треков" loading="lazy" decoding="async" width="1440" height="900" />
+                <span class="shot-zoom" aria-hidden="true"><svg class="icon"><use href="#i-zoom" /></svg></span>
+              </button>
+              <figcaption><span class="shot-num">03</span> Подборка Audius — слушайте целиком или перемешайте</figcaption>
+            </figure>
+            <figure class="shot-fig" data-reveal>
+              <button
+                class="shot"
+                type="button"
+                data-full="screenshots/desktop-liked.png"
+                data-caption="«Понравилось» — всё избранное в одном месте"
+                aria-label="Открыть скриншот: Понравилось"
+              >
+                <img src="screenshots/desktop-liked.png" alt="Страница «Понравилось» с градиентной обложкой, сердцем и списком избранных треков" loading="lazy" decoding="async" width="1440" height="900" />
+                <span class="shot-zoom" aria-hidden="true"><svg class="icon"><use href="#i-zoom" /></svg></span>
+              </button>
+              <figcaption><span class="shot-num">04</span> «Понравилось» — всё избранное в одном месте</figcaption>
+            </figure>
+            <figure class="shot-fig" data-reveal>
+              <button
+                class="shot"
+                type="button"
+                data-full="screenshots/windows-local-library.png"
+                data-caption="Локальная библиотека в Windows: папки, теги, обложки и автообновление"
+                aria-label="Открыть скриншот: Локальные файлы в Windows"
+              >
+                <img src="screenshots/windows-local-library.png" alt="Страница «Локальные файлы» в Windows-приложении Volna: отслеживаемая папка, переключатель автообновления и список треков с обложками" loading="lazy" decoding="async" width="1320" height="850" />
+                <span class="shot-zoom" aria-hidden="true"><svg class="icon"><use href="#i-zoom" /></svg></span>
+              </button>
+              <figcaption><span class="shot-num">05</span> Локальные файлы в Windows: папки, теги, обложки и автообновление</figcaption>
+            </figure>
+            <figure class="shot-fig" data-reveal>
+              <button
+                class="shot"
+                type="button"
+                data-full="screenshots/desktop-settings.png"
+                data-caption="Настройки: тема, акцент, локальная библиотека и обновления"
+                aria-label="Открыть скриншот: Настройки"
+              >
+                <img src="screenshots/desktop-settings.png" alt="Страница настроек Volna в светлой теме: выбор темы, акцентные цвета, локальная библиотека" loading="lazy" decoding="async" width="1440" height="900" />
+                <span class="shot-zoom" aria-hidden="true"><svg class="icon"><use href="#i-zoom" /></svg></span>
+              </button>
+              <figcaption><span class="shot-num">06</span> Настройки: тема, акцент, локальная библиотека и обновления</figcaption>
+            </figure>
+          </div>
+
+          <div class="shots-subhead" data-reveal>
+            <h3>На Android</h3>
+            <span>Та же библиотека и плеер — в кармане</span>
+          </div>
+          <div class="shots-mobile">
+            <figure class="phone-fig" data-reveal>
+              <button class="phone" type="button" data-full="screenshots/mobile-home.png" data-caption="Android: главная — приветствие, трек недели и лента" aria-label="Открыть скриншот: главная на Android">
+                <img src="screenshots/mobile-home.png" alt="Главный экран Volna на Android: приветствие, трек недели с обложкой и жанры" loading="lazy" decoding="async" width="780" height="1688" />
+              </button>
+              <figcaption>Главная</figcaption>
+            </figure>
+            <figure class="phone-fig" data-reveal>
+              <button class="phone" type="button" data-full="screenshots/mobile-nowplaying.png" data-caption="Android: «Сейчас играет» — обложка, прогресс и управление" aria-label="Открыть скриншот: сейчас играет на Android">
+                <img src="screenshots/mobile-nowplaying.png" alt="Экран «Сейчас играет» на Android: большая обложка Baila — Rixx, название, прогресс и кнопки управления" loading="lazy" decoding="async" width="780" height="1688" />
+              </button>
+              <figcaption>Сейчас играет</figcaption>
+            </figure>
+            <figure class="phone-fig" data-reveal>
+              <button class="phone" type="button" data-full="screenshots/mobile-search.png" data-caption="Android: поиск по каталогу и библиотеке" aria-label="Открыть скриншот: поиск на Android">
+                <img src="screenshots/mobile-search.png" alt="Поиск на Android: поле запроса, вкладки и результаты по запросу ambient" loading="lazy" decoding="async" width="780" height="1688" />
+              </button>
+              <figcaption>Поиск</figcaption>
+            </figure>
+            <figure class="phone-fig" data-reveal>
+              <button class="phone" type="button" data-full="screenshots/mobile-library.png" data-caption="Android: библиотека — плитки разделов и недавняя история" aria-label="Открыть скриншот: библиотека на Android">
+                <img src="screenshots/mobile-library.png" alt="Библиотека на Android: плитки «Понравилось», «Плейлисты», «Артисты», «Альбомы», «Локальные файлы»" loading="lazy" decoding="async" width="780" height="1688" />
+              </button>
+              <figcaption>Библиотека</figcaption>
+            </figure>
+            <figure class="phone-fig" data-reveal>
+              <button class="phone" type="button" data-full="screenshots/mobile-liked.png" data-caption="Android: «Понравилось» — избранные треки" aria-label="Открыть скриншот: понравилось на Android">
+                <img src="screenshots/mobile-liked.png" alt="Раздел «Понравилось» на Android: сердце на градиентной карточке и список избранных треков" loading="lazy" decoding="async" width="780" height="1688" />
+              </button>
+              <figcaption>Понравилось</figcaption>
+            </figure>
+          </div>
+          <p class="shots-note">
+            Все скриншоты — из настоящей сборки 0.1.0. Больше экранов — в
+            <a data-link="screenshots" href="screenshots/">папке docs/screenshots</a> на GitHub.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= SOURCES ================= -->
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container sources-grid">
+          <div data-reveal>
+            <div class="eyebrow">Источники и честность</div>
+            <h2 id="sources-title">Два источника. <span class="muted">Без серых схем.</span></h2>
+            <p class="sources-lead">
+              Volna не качает музыку с пиратских сайтов, не обходит DRM и не притворяется Spotify или Яндекс
+              Музыкой. Он играет то, что артисты сами выложили в Audius, и то, что лежит на вашем устройстве.
+            </p>
+            <ul class="check-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span>Полный поток Audius через публичный API — без ключей и аккаунта</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span>Локальные файлы читаются на месте или импортируются в память приложения</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span>Никакой телеметрии: библиотека и настройки остаются на устройстве</span></li>
+            </ul>
+            <a class="text-link" data-link="sources" href="SOURCES.md">
+              Подробнее об источниках и F_ckCensor
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
+          </div>
+
+          <div class="source-cards" data-reveal>
+            <article class="source-card source-card--audius">
+              <div class="source-head">
+                <span class="source-icon"><svg class="icon" aria-hidden="true"><use href="#i-globe" /></svg></span>
+                <div>
+                  <div class="source-kicker">Онлайн</div>
+                  <h3>Audius</h3>
+                </div>
+                <span class="tag">полные треки</span>
+              </div>
+              <p>
+                Открытая платформа, куда артисты загружают свою музыку. Volna берёт чарты, поиск и подборки из
+                публичного API и воспроизводит трек целиком.
+              </p>
+            </article>
+            <article class="source-card source-card--local">
+              <div class="source-head">
+                <span class="source-icon source-icon--green"><svg class="icon" aria-hidden="true"><use href="#i-folder" /></svg></span>
+                <div>
+                  <div class="source-kicker">Офлайн</div>
+                  <h3>Локальные файлы</h3>
+                </div>
+                <span class="tag tag--green">ваше качество</span>
+              </div>
+              <p>
+                MP3, FLAC, M4A, AAC, OGG, OPUS, WAV. Volna читает теги и обложки, но не перекодирует, не сжимает и
+                не загружает файлы в сеть.
+              </p>
+            </article>
+            <div class="source-note">
+              <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
+              <span>
+                F_ckCensor — патч для клиента Яндекс Музыки с базой замен, а не источник треков. В Volna он не
+                встроен; подробный разбор — в <a class="inline-link" data-link="sources" href="SOURCES.md">docs/SOURCES.md</a>.
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DOWNLOAD ================= -->
+      <section class="section section--alt" id="download" aria-labelledby="download-title">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <div class="eyebrow">Скачать</div>
+            <h2 id="download-title">Попробуйте Volna</h2>
+            <p>Версия 0.1.0. Бесплатно, без регистрации и рекламы. Исходный код открыт под лицензией MIT.</p>
+          </div>
+
+          <div class="download-grid">
+            <article class="os-card os-card--windows" data-reveal>
+              <div class="os-head">
+                <span class="os-icon"><svg class="icon" aria-hidden="true"><use href="#i-windows" /></svg></span>
+                <div>
+                  <div class="os-name">Windows</div>
+                  <div class="os-meta">10 / 11 · x64 · установщик .exe</div>
+                </div>
+                <span class="os-size">≈ 122 МБ</span>
+              </div>
+              <h3>Установщик Volna</h3>
+              <p>
+                Ставится для текущего пользователя, без прав администратора. После установки приложение само
+                проверяет обновления в GitHub Releases.
+              </p>
+              <ul class="os-notes">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Локальные папки, теги, обложки и автодобавление</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Воспроизведение с диска без копирования и перекодирования</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Тёмная и светлая темы, четыре акцента</li>
+              </ul>
+              <div class="os-actions">
+                <a class="btn btn--primary btn--lg" data-link="windows" href="../release/Volna-Setup-0.1.0.exe">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+                  Скачать установщик
+                </a>
+                <a class="btn btn--ghost" data-link="releases" href="#download">Все релизы</a>
+              </div>
+              <p class="os-warn">
+                <svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg>
+                <span>Установщик не подписан сертификатом. SmartScreen может сказать «Неизвестный издатель» — нажмите «Подробнее» → «Выполнить в любом случае».</span>
+              </p>
+            </article>
+
+            <article class="os-card os-card--android" data-reveal>
+              <div class="os-head">
+                <span class="os-icon os-icon--green"><svg class="icon" aria-hidden="true"><use href="#i-android" /></svg></span>
+                <div>
+                  <div class="os-name">Android</div>
+                  <div class="os-meta">8.0+ · APK · без Google Play</div>
+                </div>
+                <span class="os-size">≈ 9 МБ</span>
+              </div>
+              <h3>APK для Android</h3>
+              <p>
+                Скачайте файл, разрешите установку из неизвестных источников и откройте APK. Импортированные треки
+                сохраняются в памяти приложения и доступны офлайн.
+              </p>
+              <ul class="os-notes">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Импорт файлов и офлайн-библиотека</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Адаптивный интерфейс и аппаратная кнопка «Назад»</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Проверка обновлений через GitHub Releases</li>
+              </ul>
+              <div class="os-actions">
+                <a class="btn btn--light btn--lg" data-link="android" href="../release/Volna-0.1.0.apk">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+                  Скачать APK
+                </a>
+                <a class="btn btn--ghost" data-link="releases" href="#download">Все релизы</a>
+              </div>
+              <p class="os-warn">
+                <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
+                <span>APK подписан debug-ключом: установка поверх старой версии возможна только с той же подписью. Фоновое воспроизведение и release-подпись — в планах.</span>
+              </p>
+            </article>
+          </div>
+
+          <div class="download-foot" data-reveal>
+            <div><strong>Любите читать код?</strong> Исходники, архитектура и инструкции — на GitHub.</div>
+            <div class="download-links">
+              <a data-link="repo" href="#download">Репозиторий <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+              <a data-link="readme" href="../README.md">README</a>
+              <a data-link="architecture" href="ARCHITECTURE.md">Архитектура</a>
+              <a data-link="issues" href="#faq">Сообщить о проблеме</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="section" id="faq" aria-labelledby="faq-title">
+        <div class="container faq-layout">
+          <div class="faq-intro" data-reveal>
+            <div class="eyebrow">FAQ</div>
+            <h2 id="faq-title">Частые вопросы</h2>
+            <p>
+              Коротко о главном: откуда музыка, что с законом, что умеет Android-версия и как обновляться.
+            </p>
+            <div class="faq-help">
+              <div>Не нашли ответ?</div>
+              <p>Откройте issue в репозитории — опишите, что случилось, и укажите версию приложения.</p>
+              <a class="text-link" data-link="issues" href="#faq">
+                Задать вопрос
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="faq-list" data-reveal>
+            <details class="faq-item" name="faq" open>
+              <summary>
+                <span class="faq-q">Что такое Volna?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  Volna — бесплатный open-source плеер для Windows и Android. Он соединяет открытый каталог Audius и
+                  вашу локальную музыку: чарты, поиск, плейлисты, очередь и экран «Сейчас играет» в одном
+                  минималистичном интерфейсе. Аккаунт, реклама и подписка не нужны.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Откуда берутся треки и это легально?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  Онлайн-треки приходят из Audius — открытой платформы, куда музыку загружают сами артисты; Volna
+                  использует её публичный API. Локальные файлы читаются только с вашего устройства. Мы не обходим
+                  DRM и не используем пиратские источники; ответственность за скачанные локальные файлы лежит на
+                  пользователе.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Треки полные? Что с цензурой и explicit-версиями?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  Volna не обрезает треки и не подменяет звук: она играет полную версию, которую отдаёт Audius, или
+                  ровно ваш локальный файл. Если артист или лейбл загрузил только clean-версию, «расцензурить» её
+                  на стороне плеера нельзя — оригинал можно добавить в локальную библиотеку.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Почему нет Spotify, Apple Music или Яндекс Музыки? При чём тут F_ckCensor?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  Официальные API этих сервисов не отдают стороннему плееру полный аудиопоток, а обход DRM нарушает
+                  их правила. F_ckCensor — это патч для клиента Яндекс Музыки с базой подмен, а не каталог и не
+                  API; он требует Яндекс Плюс, поэтому в Volna не встроен. Подробный разбор —
+                  в <a class="inline-link" data-link="sources" href="SOURCES.md">docs/SOURCES.md</a>.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Как добавить свою музыку на Windows?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  Откройте «Локальные файлы» и нажмите «Добавить папку». Volna рекурсивно просканирует её, прочитает
+                  теги и обложки и начнёт следить за изменениями — новые файлы появятся автоматически. Файлы
+                  остаются на диске: они не копируются и не загружаются в сеть.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Как импортировать музыку на Android?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  В разделе «Локальные файлы» нажмите «Выбрать файлы» и выберите аудио. Треки сохранятся в памяти
+                  приложения и будут доступны офлайн, а оригиналы не изменятся. Повторный импорт того же файла
+                  обновляет запись, а не создаёт дубль.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Что значит «автоматическое обновление и добавление»?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  На Windows Volna следит за выбранными папками и сама подхватывает новые файлы. Лента и поиск
+                  обновляются из Audius. Само приложение проверяет GitHub Releases при запуске и умеет скачать
+                  установщик или открыть APK. Автоматически скачивать музыкальные треки из интернета Volna не
+                  умеет — и не должна.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Работает ли воспроизведение в фоне на Android?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  В 0.1.0 используется WebView-аудио без отдельного foreground-сервиса: при сворачивании система
+                  может приостановить плеер, а медиа-уведомления пока нет. Это первый пункт плана — Media3/ExoPlayer
+                  и foreground service с управлением из шторки.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Почему Windows пишет «Неизвестный издатель»?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  Установщик собран без платного сертификата подписи кода, поэтому SmartScreen показывает
+                  предупреждение. Код открыт, сборка воспроизводится в GitHub Actions. Нажмите «Подробнее» →
+                  «Выполнить в любом случае».
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Как устанавливаются обновления? И почему APK — debug?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  В «Настройки → Обновления» Volna проверяет последний релиз GitHub. Windows скачивает установщик и
+                  запускает его, Android открывает ссылку на APK во внешнем браузере. APK сейчас подписан
+                  debug-ключом: установка поверх возможна только с той же подписью; release-подпись — в планах.
+                  Репозиторий обновлений подставляется автоматически, если приложение собрано в GitHub Actions.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Нужен ли аккаунт и что с моими данными?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  Аккаунта нет; библиотека, плейлисты и настройки хранятся локально (IndexedDB и localStorage).
+                  Наружу уходят только запросы к API Audius и его CDN, а также к GitHub для проверки обновлений.
+                  Телеметрии и рекламы нет.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span class="faq-q">Будет ли macOS или iOS? Как собрать самому?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-a">
+                <p>
+                  Сейчас проект целится только в Windows и Android. Он написан на React + Electron + Capacitor,
+                  поэтому macOS-сборка технически возможна, но в 0.1.0 её нет; iOS тоже не заявлен. Инструкция по
+                  локальной сборке — в <a class="inline-link" data-link="readme" href="../README.md">README</a>:
+                  нужны Node 22+, pnpm 11, а для Android — JDK 21 и Android SDK 37.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CTA ================= -->
+      <section class="cta-band" aria-label="Скачать Volna">
+        <div class="container">
+          <div class="cta-inner" data-reveal>
+            <div>
+              <div class="eyebrow">Volna 0.1.0</div>
+              <h2>Включите что-нибудь хорошее.</h2>
+              <p>Windows или Android — начните с одного трека.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn--primary btn--lg" data-link="windows" href="../release/Volna-Setup-0.1.0.exe">
+                <svg class="icon" aria-hidden="true"><use href="#i-windows" /></svg>
+                Скачать для Windows
+              </a>
+              <a class="btn btn--ghost btn--lg" data-link="android" href="../release/Volna-0.1.0.apk">
+                <svg class="icon" aria-hidden="true"><use href="#i-android" /></svg>
+                Скачать APK
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <img src="brand/logo-wordmark-light.svg" alt="Volna" width="128" height="40" loading="lazy" />
+          <p>Музыка без лишнего. Открытый исходный код под лицензией MIT.</p>
+          <div class="footer-badges">
+            <span>Windows</span>
+            <span>Android</span>
+            <span>v0.1.0</span>
+          </div>
+        </div>
+        <nav class="footer-col" aria-label="Приложение">
+          <h3>Приложение</h3>
+          <a href="#features">Возможности</a>
+          <a href="#screens">Скриншоты</a>
+          <a href="#sources">Источники</a>
+          <a href="#download">Скачать</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <nav class="footer-col" aria-label="Проект">
+          <h3>Проект</h3>
+          <a data-link="repo" href="#top">GitHub</a>
+          <a data-link="readme" href="../README.md">README</a>
+          <a data-link="architecture" href="ARCHITECTURE.md">Архитектура</a>
+          <a data-link="sources" href="SOURCES.md">Источники</a>
+          <a data-link="license" href="../LICENSE">Лицензия MIT</a>
+        </nav>
+        <nav class="footer-col" aria-label="Помощь">
+          <h3>Помощь</h3>
+          <a data-link="issues" href="#faq">GitHub Issues</a>
+          <a data-link="releases" href="#download">Релизы</a>
+          <a href="#faq">Частые вопросы</a>
+          <a data-link="screenshots" href="screenshots/">Все скриншоты</a>
+        </nav>
+      </div>
+      <div class="container footer-bottom">
+        <span>© 2026 Volna contributors. Код — MIT; шрифт Onest — OFL.</span>
+        <span>
+          Volna — независимый проект и не связан со Spotify, Apple Music, Яндекс Музыкой или Audius. Права на
+          музыку принадлежат авторам.
+        </span>
+      </div>
+    </footer>
+
+    <!-- ================= LIGHTBOX ================= -->
+    <dialog class="lightbox" id="lightbox" aria-label="Просмотр скриншота">
+      <div class="lightbox-shell">
+        <button class="lightbox-close" type="button" aria-label="Закрыть просмотр" data-lightbox-close>
+          <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+        </button>
+        <span class="lightbox-count" id="lightbox-count" aria-hidden="true"></span>
+        <button class="lightbox-nav lightbox-nav--prev" type="button" aria-label="Предыдущий скриншот" data-lightbox-prev>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron-left" /></svg>
+        </button>
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" src="" alt="Увеличенный скриншот Volna" />
+          <figcaption id="lightbox-caption"></figcaption>
+        </figure>
+        <button class="lightbox-nav lightbox-nav--next" type="button" aria-label="Следующий скриншот" data-lightbox-next>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>
+        </button>
+      </div>
+    </dialog>
+
+    <script src="site.js" defer></script>
+  </body>
+</html>

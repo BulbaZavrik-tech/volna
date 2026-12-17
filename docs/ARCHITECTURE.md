@@ -136,3 +136,10 @@ Audius API ──fetch──> normalizeTrack() ──> cache (sessionStorage)
 - Android: `assembleDebug` успешен, APK ≈9 МБ, подпись v2, `minSdk 26`, `targetSdk 37`, `versionName 0.1.0`, иконки/сплэши на месте. **Не проверялось на устройстве/эмуляторе** — в среде сборки не было доступного Android-устройства.
 - NSIS-установщик собран (122 МБ), но не устанавливался в систему; проверялся `win-unpacked`.
 - Чистый клон проверен отдельно: `pnpm install --frozen-lockfile` (pnpm 11, `allowBuilds`, hoisted-слой, postinstall скачивает Electron), `tsc`, `vite build`, `electron-builder --win nsis` с pnpm в `PATH`, затем `cap sync android` + `assembleDebug` из одних только отслеживаемых git-файлов. Сценарий CI с `ELECTRON_SKIP_BINARY_DOWNLOAD=1` (electron-builder скачивает свой Electron) тоже проходит.
+
+## Страница приложения (GitHub Pages)
+
+- `docs/index.html` + `docs/site.css` + `docs/site.js` — статический лендинг без сборки и внешних CDN; шрифты Onest (`@fontsource-variable/onest`, OFL) скопированы в `docs/fonts/`; `.nojekyll` отключает Jekyll.
+- Секции: hero с реальным скриншотом, цифры, 6 карточек возможностей, 6 desktop- и 5 mobile-скриншотов (лайтбокс на нативном `<dialog>`: стрелки, Esc, кнопка закрытия, счётчик), источники, две карточки загрузки, 12 вопросов FAQ (одновременно открыт один `<details>`), CTA, футер.
+- `site.js` определяет репозиторий: владелец из `*.github.io`, имя — первый сегмент path (или `<owner>.github.io` для корня); override — `?repo=owner/repo` или `<html data-repo="...">`. Подставляет ссылки GitHub/Issues/README/SOURCES/лицензии/скриншотов и `releases/latest/download/Volna-Setup-0.1.0.exe` / `Volna-0.1.0.apk`. Без GitHub ссылки на скачивание локально ведут в `../release/`.
+- GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `docs` (инструкция в README). Страница проверена в Edge: 1440×900, 390×844 (DPR 2), 1024×768, 768×900, 360×780 — без горизонтального скролла; 14/14 изображений, 36/36 reveal-блоков; FAQ переключается, лайтбокс открывается/листается/закрывается по Esc, ошибок консоли и 404 нет.
