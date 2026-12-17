@@ -15,7 +15,7 @@
     "postinstall": "node scripts/postinstall.mjs",
     "typecheck": "tsc --noEmit",
     "build": "vite build",
-    "build:win": "vite build && electron-builder --win nsis --x64",
+    "build:win": "vite build && electron-builder --win nsis --x64 --publish never",
     "build:android": "vite build && cap sync android && node scripts/gradle.mjs assembleDebug",
     "preview": "vite preview --host 127.0.0.1",
     "cap:sync": "cap sync android"
